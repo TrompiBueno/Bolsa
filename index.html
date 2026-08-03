@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Stock Market Simulator</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #080b10;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.game {
+    width: 1000px;
+    max-width: 94%;
+    margin: auto;
+    padding: 25px 0;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.title h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.title p {
+    margin: 5px 0 0;
+    color: #68717f;
+    font-size: 12px;
+}
+
+.money-box {
+    background: #11161e;
+    border: 1px solid #252d38;
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: right;
+}
+
+.money-box span {
+    display: block;
+    color: #68717f;
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.money-box strong {
+    font-size: 21px;
+}
+
+/* MARKET */
+
+.market {
+    background: #10141b;
+    border: 1px solid #252d38;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.market-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.company {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.ticker {
+    color: #697383;
+    font-size: 11px;
+    margin-left: 5px;
+}
+
+.price-area {
+    text-align: right;
+}
+
+.price {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.change {
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.green {
+    color: #43d481;
+}
+
+.red {
+    color: #ff5e68;
+}
+
+/* GRAPH */
+
+.chart-box {
+    height: 450px;
+    background: #080b10;
+    border: 1px solid #202731;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.chart-price {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background: #11161d;
+    border: 1px solid #252d38;
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+/* STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.stat {
+    background: #11161d;
+    border: 1px solid #242c37;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.stat span {
+    color: #68717f;
+    display: block;
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.stat strong {
+    font-size: 17px;
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+button {
+    border: 0;
+    color: white;
+    padding: 18px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#buy {
+    background: #16834b;
+}
+
+#buy:hover {
+    background: #1da55e;
+}
+
+#sell {
+    background: #a9343b;
+}
+
+#sell:hover {
+    background: #c84149;
+}
+
+/* POSITION */
+
+.position {
+    margin-top: 12px;
+    background: #11161d;
+    border: 1px solid #252d38;
+    border-radius: 9px;
+    padding: 16px;
+
+    display: flex;
+    justify-content: space-between;
+}
+
+.position span {
+    display: block;
+    color: #68717f;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.position strong {
+    font-size: 16px;
+}
+
+/* MESSAGE */
+
+.message {
+    text-align: center;
+    color: #737c89;
+    font-size: 12px;
+    min-height: 18px;
+    margin-top: 13px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .money-box {
+        width: 100%;
+        text-align: left;
+    }
+
+    .chart-box {
+        height: 330px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .market-header {
+        align-items: flex-start;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="header">
+
+        <div class="title">
+
+            <h1>📈 STOCK MARKET</h1>
+
+            <p>
+                SIMULADOR DE INVERSIÓN · DINERO FICTICIO
+            </p>
+
+        </div>
+
+        <div class="money-box">
+
+            <span>EFECTIVO</span>
+
+            <strong id="money">
+                10.000,00 €
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <div class="market">
+
+        <div class="market-header">
+
+            <div>
+
+                <span class="company">
+                    NOVA TECHNOLOGIES
+                </span>
+
+                <span class="ticker">
+                    NOVA
+                </span>
+
+            </div>
+
+            <div class="price-area">
+
+                <span
+                    class="price"
+                    id="price">
+                    100,00 €
+                </span>
+
+                <span
+                    class="change"
+                    id="change">
+                    0,00%
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-box">
+
+            <canvas id="chart"></canvas>
+
+            <div
+                class="chart-price"
+                id="chartPrice">
+
+                100,00 €
+
+            </div>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <span>ACCIONES</span>
+
+                <strong id="shares">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span>VALOR CARTERA</span>
+
+                <strong id="portfolio">
+                    0,00 €
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span>BENEFICIO / PÉRDIDA</span>
+
+                <strong id="profit">
+                    0,00 €
+                </strong>
+
+            </div>
+
+
+            <div class="stat">
+
+                <span>PRECIO MEDIO</span>
+
+                <strong id="average">
+                    —
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button id="buy">
+                COMPRAR 1 ACCIÓN
+            </button>
+
+            <button id="sell">
+                VENDER 1 ACCIÓN
+            </button>
+
+        </div>
+
+
+        <div class="position">
+
+            <div>
+
+                <span>
+                    PRECIO MEDIO DE COMPRA
+                </span>
+
+                <strong id="buyPrice">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div style="text-align:right">
+
+                <span>
+                    PRECIO ACTUAL
+                </span>
+
+                <strong id="currentPrice">
+                    100,00 €
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="message"
+            id="message">
+
+            Compra cuando creas que va a subir y vende cuando quieras recoger beneficios.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   CONFIGURACIÓN
+========================================= */
+
+const STARTING_MONEY = 10000;
+
+const UPDATE_SPEED = 250;
+
+
+/* =========================================
+   VARIABLES
+========================================= */
+
+const canvas =
+    document.getElementById("chart");
+
+const ctx =
+    canvas.getContext("2d");
+
+
+let money = STARTING_MONEY;
+
+let price = 100;
+
+let previousPrice = 100;
+
+let shares = 0;
+
+let totalSpent = 0;
+
+
+/*
+    Tendencia actual.
+
+    No representa directamente
+    cuánto sube el precio.
+
+    Solo indica una pequeña
+    preferencia por subir o bajar.
+*/
+
+let trend = 0;
+
+
+/*
+    Historial de precios.
+*/
+
+let prices = [];
+
+
+/* =========================================
+   PRECIO INICIAL
+========================================= */
+
+for (let i = 0; i < 120; i++) {
+
+    /*
+        Historial inicial muy suave.
+    */
+
+    price +=
+        (Math.random() - 0.5) * 0.5;
+
+    prices.push(price);
+
+}
+
+
+/*
+    Volvemos exactamente al precio
+    inicial del juego.
+*/
+
+price = 100;
+
+prices[prices.length - 1] = price;
+
+previousPrice = price;
+
+
+/* =========================================
+   FORMATO €
+========================================= */
+
+function euro(number) {
+
+    return number.toLocaleString(
+        "es-ES",
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    ) + " €";
+
+}
+
+
+/* =========================================
+   ACTUALIZAR INTERFAZ
+========================================= */
+
+function updateUI() {
+
+    document.getElementById(
+        "money"
+    ).textContent = euro(money);
+
+
+    document.getElementById(
+        "price"
+    ).textContent = euro(price);
+
+
+    document.getElementById(
+        "chartPrice"
+    ).textContent = euro(price);
+
+
+    document.getElementById(
+        "currentPrice"
+    ).textContent = euro(price);
+
+
+    document.getElementById(
+        "shares"
+    ).textContent = shares;
+
+
+    /*
+        Valor actual de las acciones.
+    */
+
+    const portfolio =
+        shares * price;
+
+
+    document.getElementById(
+        "portfolio"
+    ).textContent =
+        euro(portfolio);
+
+
+    /*
+        Beneficio:
+
+        valor actual
+        menos
+        dinero invertido.
+    */
+
+    const profit =
+        portfolio - totalSpent;
+
+
+    const profitElement =
+        document.getElementById("profit");
+
+
+    profitElement.textContent =
+        (profit >= 0 ? "+" : "") +
+        euro(profit);
+
+
+    profitElement.className =
+        profit >= 0
+            ? "green"
+            : "red";
+
+
+    /*
+        Precio medio.
+    */
+
+    if (shares > 0) {
+
+        const average =
+            totalSpent / shares;
+
+
+        document.getElementById(
+            "average"
+        ).textContent =
+            euro(average);
+
+
+        document.getElementById(
+            "buyPrice"
+        ).textContent =
+            euro(average);
+
+    }
+
+    else {
+
+        document.getElementById(
+            "average"
+        ).textContent =
+            "—";
+
+
+        document.getElementById(
+            "buyPrice"
+        ).textContent =
+            "—";
+
+    }
+
+
+    /*
+        Variación del último tick.
+    */
+
+    const change =
+        ((price - previousPrice) /
+        previousPrice) * 100;
+
+
+    const changeElement =
+        document.getElementById("change");
+
+
+    changeElement.textContent =
+        (change >= 0 ? "+" : "") +
+        change.toFixed(2) +
+        "%";
+
+
+    changeElement.className =
+        "change " +
+        (
+            change >= 0
+                ? "green"
+                : "red"
+        );
+
+}
+
+
+/* =========================================
+   COMPRAR
+========================================= */
+
+document.getElementById(
+    "buy"
+).onclick = function() {
+
+
+    if (money < price) {
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "❌ No tienes suficiente dinero.";
+
+        return;
+
+    }
+
+
+    /*
+        Pagamos la acción.
+    */
+
+    money -= price;
+
+
+    /*
+        Añadimos una acción.
+    */
+
+    shares++;
+
+
+    /*
+        Guardamos cuánto hemos
+        gastado.
+    */
+
+    totalSpent += price;
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "🟢 Compraste 1 acción por " +
+        euro(price);
+
+
+    updateUI();
+
+};
+
+
+/* =========================================
+   VENDER
+========================================= */
+
+document.getElementById(
+    "sell"
+).onclick = function() {
+
+
+    if (shares <= 0) {
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "❌ No tienes acciones para vender.";
+
+        return;
+
+    }
+
+
+    /*
+        Precio medio de compra.
+    */
+
+    const average =
+        totalSpent / shares;
+
+
+    /*
+        Recibimos el dinero
+        del precio actual.
+    */
+
+    money += price;
+
+
+    shares--;
+
+
+    /*
+        Quitamos el coste medio
+        de la acción vendida.
+    */
+
+    totalSpent -= average;
+
+
+    if (shares === 0) {
+
+        totalSpent = 0;
+
+    }
+
+
+    /*
+        Beneficio o pérdida
+        de esta operación.
+    */
+
+    const result =
+        price - average;
+
+
+    if (result >= 0) {
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "🟢 Has ganado " +
+            euro(result) +
+            " en esta venta.";
+
+    }
+
+    else {
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "🔴 Has perdido " +
+            euro(Math.abs(result)) +
+            " en esta venta.";
+
+    }
+
+
+    updateUI();
+
+};
+
+
+/* =========================================
+   MOVIMIENTO DEL MERCADO
+========================================= */
+
+function changePrice() {
+
+
+    previousPrice = price;
+
+
+    /*
+        =====================================
+        TENDENCIA
+        =====================================
+
+        La tendencia cambia MUY lentamente.
+
+        Esto significa que podemos tener:
+
+        100
+        100.08
+        100.15
+        100.11
+        100.20
+        100.27
+        100.23
+
+        En lugar de:
+
+        100
+        103
+        98
+        110
+        91
+    */
+
+
+    /*
+        La tendencia pierde fuerza
+        poco a poco.
+    */
+
+    trend *= 0.985;
+
+
+    /*
+        Ruido pequeño.
+
+        Esta es la parte aleatoria,
+        pero es muy pequeña.
+    */
+
+    const noise =
+        (Math.random() - 0.5) * 0.08;
+
+
+    trend += noise;
+
+
+    /*
+        De vez en cuando cambia
+        ligeramente la dirección.
+
+        Es MUCHO menos frecuente
+        que antes.
+    */
+
+    if (Math.random() < 0.008) {
+
+        trend +=
+            (Math.random() - 0.5) * 0.35;
+
+    }
+
+
+    /*
+        Nunca dejamos que la tendencia
+        sea demasiado fuerte.
+    */
+
+    trend =
+        Math.max(
+            -0.35,
+            Math.min(
+                0.35,
+                trend
+            )
+        );
+
+
+    /*
+        Movimiento final.
+
+        Como trend está entre
+        -0.35 y +0.35,
+
+        el precio solo puede
+        moverse una cantidad pequeña
+        cada tick.
+    */
+
+    const movement =
+        price * (trend / 100);
+
+
+    price += movement;
+
+
+    /*
+        Pequeña posibilidad de
+        corrección natural.
+
+        No cambia muchísimo el precio,
+        simplemente frena la tendencia.
+    */
+
+    if (Math.random() < 0.025) {
+
+        trend *= 0.3;
+
+    }
+
+
+    /*
+        Precio mínimo.
+    */
+
+    if (price < 10) {
+
+        price = 10;
+
+    }
+
+
+    /*
+        Guardar precio.
+    */
+
+    prices.push(price);
+
+
+    /*
+        Mantener una ventana
+        de 120 puntos.
+    */
+
+    if (prices.length > 120) {
+
+        prices.shift();
+
+    }
+
+
+    drawChart();
+
+    updateUI();
+
+}
+
+
+/* =========================================
+   DIBUJAR GRÁFICA
+========================================= */
+
+function drawChart() {
+
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+    canvas.width =
+        rect.width;
+
+    canvas.height =
+        rect.height;
+
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    /*
+        Margen para que la línea
+        nunca toque los bordes.
+    */
+
+    const min =
+        Math.min(...prices) - 0.5;
+
+
+    const max =
+        Math.max(...prices) + 0.5;
+
+
+    /*
+        GRID
+    */
+
+    ctx.strokeStyle =
+        "#19202a";
+
+    ctx.lineWidth = 1;
+
+
+    for (let i = 1; i < 6; i++) {
+
+        const y =
+            (canvas.height / 6) * i;
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            0,
+            y
+        );
+
+        ctx.lineTo(
+            canvas.width,
+            y
+        );
+
+        ctx.stroke();
+
+    }
+
+
+    /*
+        LÍNEA
+    */
+
+    ctx.beginPath();
+
+
+    prices.forEach(
+        (value, index) => {
+
+            const x =
+                index *
+                (
+                    canvas.width /
+                    (prices.length - 1)
+                );
+
+
+            const y =
+                canvas.height -
+                (
+                    (value - min) /
+                    (max - min)
+                ) *
+                canvas.height;
+
+
+            if (index === 0) {
+
+                ctx.moveTo(
+                    x,
+                    y
+                );
+
+            }
+
+            else {
+
+                ctx.lineTo(
+                    x,
+                    y
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+        Color de la gráfica.
+    */
+
+    ctx.strokeStyle =
+        price >= previousPrice
+            ? "#43d481"
+            : "#ff5e68";
+
+
+    ctx.lineWidth = 2.5;
+
+    ctx.stroke();
+
+
+    /*
+        PUNTO ACTUAL
+    */
+
+    const lastX =
+        canvas.width - 3;
+
+
+    const lastY =
+        canvas.height -
+        (
+            (price - min) /
+            (max - min)
+        ) *
+        canvas.height;
+
+
+    ctx.fillStyle =
+        price >= previousPrice
+            ? "#43d481"
+            : "#ff5e68";
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        lastX,
+        lastY,
+        4,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+}
+
+
+/* =========================================
+   VELOCIDAD
+========================================= */
+
+/*
+    250 ms = 4 actualizaciones
+    por segundo.
+
+    La velocidad visual se mantiene
+    rápida, pero el movimiento del
+    precio es mucho más pequeño.
+*/
+
+setInterval(
+    changePrice,
+    250
+);
+
+
+/* =========================================
+   RESIZE
+========================================= */
+
+window.addEventListener(
+    "resize",
+    drawChart
+);
+
+
+/* =========================================
+   INICIO
+========================================= */
+
+updateUI();
+
+drawChart();
+
+</script>
+
+</body>
+</html>
